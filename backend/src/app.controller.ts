@@ -1,12 +1,13 @@
-import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service.js';
+import { Controller, Get, Post, Query } from '@nestjs/common';
+import { NormalSearchService } from './search/services/normal-search.service.js';
 
-@Controller()
+@Controller('search')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor( private readonly normalSearchService: NormalSearchService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  @Get('normal')
+  normalSearch(@Query('q') query: string) {
+    return this.normalSearchService.search(query);
   }
+
 }
