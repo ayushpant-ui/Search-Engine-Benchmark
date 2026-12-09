@@ -9,8 +9,36 @@ export class FullTextSearchService {
         const start = performance.now();
 
         const result = await this.databaseService.query(
-            `Select * from products `
-        )
+            `SELECT 
+            id,
+            title,
+            description,
+            ts_rank(
+                to_tsvector(
+                'english',
+                coalesce(title, '')|| '' || coalesce(description, '')
+                 ),
+                 plainto_tsquery('english', $1)
+                 ) AS relevance
+            FROM products
+            WHERE
+            to_tsvector(
+            'english',
+            coalesce(title, '') || '' || coalesce(description, '')
+            )
+            @@
+            plainto_tsquery('english', $1)
+            ORDER BY relevance DESC
+            `,[query]
+        );
+
+        const end = performance.now();
+        
+        return {
+            data: result.rows,
+            total: result.rowCount,
+            durationMs: Number((end - start).toFixed(2)),
+        }
     }
 
 }
