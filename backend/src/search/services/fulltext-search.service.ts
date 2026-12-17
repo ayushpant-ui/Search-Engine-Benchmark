@@ -33,12 +33,11 @@ export class FullTextSearchService {
         );
 
         const end = performance.now();
-        
+
         return {
             data: result.rows,
             total: result.rowCount,
             durationMs: Number((end - start).toFixed(2)),
         }
     }
-
 }
